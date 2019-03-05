@@ -150,11 +150,7 @@ less secure than SNMP v1/2 if properly configured.
 
 ### Server Requirements
 
-- Ubuntu or Debian is recommended, but I hear reports of it working just fine on
-  many other systems.
-
-- Redhat requires the netdb user to be added to the adm group so it can write to
-  /var/lock, and this app is not SELinux approved (though it may work).
+- CentOS is recommended
 
 - If you have less than 150 cisco devices or less than 4000 nodes, any old
   server should work fine.
@@ -182,7 +178,7 @@ less secure than SNMP v1/2 if properly configured.
 - The scraper is multi-process enabled and scales well if you tweak the
   scraper_procs and proc_delay settings in netdb.conf.
 
-- On a large install, you will want to have a well configured DNS server.  DNS
+- On a large install, you will want to have a well-configured DNS server.  DNS
   timeouts are the single largest cause of slow import performance, see below.
 
 - For thousands of routers and switches and hundreds of thousands of nodes, you
@@ -192,7 +188,7 @@ less secure than SNMP v1/2 if properly configured.
 - The database was designed to be highly transactional and disk write speed is
   the major bottleneck to import performance.
 
-- When importing in to the database, DNS and MySQL performance will likely be
+- When importing into the database, DNS and MySQL performance will likely be
   your biggest hurdles.  We can import 25k mac table entries in 20sec and 25k
   ARP entries in 50sec.  The faster your database server the better if you are
   not happy with the speed.  Importing the data on the same server as the
@@ -207,7 +203,7 @@ less secure than SNMP v1/2 if properly configured.
   performance.
 
 - The only type of searches that are non-indexed (possibly slow) are hostname
-  and vendor code searches, since they require wildards '%...%'.  Once the
+  and vendor code searches since they require wildcards '%...%'.  Once the
   number of ARP entries (more likely) or MAC entries in the database grows to
   over a million records (run netdbctl -st), hostname searches can take over one
   second or more to complete.  Consider deleting older ARP data to improve
@@ -217,18 +213,17 @@ less secure than SNMP v1/2 if properly configured.
   with a wildcard character (*partial_hostname*) to improve query times with
   large dynamic ARP tables.
 
-- For those of you with millions of records, hopefully future versions of MySQL
-  will optimize full text search for InnoDB.  The application was designed to be
-  ACID compliance, so MyISAM is not an option.  If you must improve full text
-  performance and can not delete old data, look at the SphinxSE plugin for
+- For those of you with millions of records, hopefully, future versions of MySQL
+  will optimize full-text search for InnoDB.  The application was designed to be
+  ACID compliance, so MyISAM is not an option.  If you must improve full-text performance and cannot delete old data, look at the SphinxSE plugin for
   MySQL.
 
 In general, the app should be very fast.  If searches take a long time something
 is wrong, and it's probably your database configuration.  All searches should be
 on indexed data and the database was carefully designed for speed.  Hostname
-searches are somewhat slower because they are free form, butthey should not be
+searches are somewhat slower because they are free form, but they should not be
 extreme.  One really large networks, you probably want to purge old ARP data on
-a regular basis.  If and update takes over 10 minutes, unless you have 100,000
+a regular basis.  If an update takes over 10 minutes unless you have 100,000
 devices in your ARP table, something is wrong.
 
 
@@ -236,7 +231,7 @@ devices in your ARP table, something is wrong.
 
 NetDB tends to generate a lot of DNS queries.  If it encounters an IP address
 with no reverse entry already in the database, it will try to do a lookup on it
-every time an update is run.  If these lookup are timing out, import performance
+every time an update is run.  If these lookups are timing out, import performance
 will slow to a crawl.
 
 Talk to your DNS administrator and let them know to expect a lot of traffic.
@@ -255,8 +250,8 @@ adds tremendously to the value of NetDB.  At the very least, you can get your
 administrator to create empty reverse zones for private address space to
 eliminate the delay.
 
-Once a day, I recommend scheduling a full DNS refresh through cron (around 12pm
-or so) to catch any hostname changes.  This will do a loopup on every entry
+Once a day, I recommend scheduling a full DNS refresh through cron (around 12 pm
+or so) to catch any hostname changes.  This will do a loop on every entry
 currently in the ARP table and update it.  If your network is constantly in
 flux, you might want to schedule updates more often, but just keep in mind the
 amount of DNS traffic that is being generated each time you run this.
@@ -267,10 +262,10 @@ amount of DNS traffic that is being generated each time you run this.
 New: See the skeletonscraper.pl in netdbscraper/ for a sample script for
 implementing NetDB on third-party devices.
 
-You do not have to use the netdbscraper to get data in to NetDB and can
+You do not have to use the netdbscraper to get data into NetDB and can
 optionally use your own data sources.  See the updatenetdb.pl script for
 information on the file formats you need to use to import your own data.  You
-can choose to import just the arp table data, and add the mac table data later.
+can choose to import just the arp table data and add the mac table data later.
 
 I recommend you also import the interface status data if you are going to use
 your own mac table data, but it is optional.  If you choose not to use the int
@@ -280,8 +275,8 @@ switch reports.
 
 ### NAC Registration Data 
 
-If you have registration data per mac address, this can be imported in to NetDB.
-You will need to get the registration data in to a CSV file and have
+If you have registration data per mac address, this can be imported into NetDB.
+You will need to get the registration data into a CSV file and have
 updatenetdb.pl import it with the -n command through netdbctl.  See the header
 of the updatenetdb.pl file to find the format.  You also need to set use_nac=1
 in netdb-cgi.pl to enable NAC user reports and the display of registration data.
@@ -302,7 +297,7 @@ devices:
 - Cisco 4500 Family (4006/4506/4948)
 
 - Cisco 3750/3560/2970/2960/2950 (anything using 12.2(35)+ will work for sure,
-  some 12.2(25)SEE+ codes works, but really old versions have bugs in them)
+  some 12.2(25)SEE+ codes work, but really old versions have bugs in them)
 
 - Cisco Nexus NX-OS 5000/7000 Switches, 2000 FEXs and 1000v
 
@@ -337,7 +332,7 @@ netdbscraper.pl - Gathers data from routers and switches and saves them to csv
                   files in the data/ directory
 
 updatenetdb.pl  - Reads from files in the data/ directory and passes it to
-                  NetDB.pm to insert in to the database.  Also contains options
+                  NetDB.pm to insert into the database.  Also contains options
                   to delete old data from the database.
 
 netdb.pl        - Command Line Interface to retrieve data from the database.  See netdb
